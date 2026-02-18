@@ -1,0 +1,207 @@
+:root {
+    color-scheme: light;
+    font-family: 'Avenir Next', 'Segoe UI', sans-serif;
+    --page-bg: radial-gradient(circle at 10% 20%, #fef3c7 0%, #f4f4f5 45%, #f5f5f4 100%);
+    --panel-bg: rgba(255, 255, 255, 0.88);
+    --panel-border: rgba(161, 98, 7, 0.18);
+    --ink: #1f2937;
+    --muted: #4b5563;
+    --accent: #b45309;
+    --accent-strong: #92400e;
+    --danger: #b91c1c;
+    --line: #d4d4d8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--page-bg);
+    color: var(--ink);
+}
+
+#app {
+    margin: 0 auto;
+    max-width: 1080px;
+    padding: 1.5rem 1rem 2.5rem;
+}
+
+.calculator-layout {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.panel {
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    background: var(--panel-bg);
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
+    padding: 1.25rem;
+    backdrop-filter: blur(10px);
+}
+
+.calculator-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.9rem;
+    line-height: 1.2;
+}
+
+.calculator-subtitle {
+    margin: 0 0 1rem;
+    color: var(--muted);
+}
+
+.form-group {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.form-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.expression-input {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    padding: 0.75rem;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    transition: border-color 0.15s ease;
+}
+
+.expression-input:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+
+.field-error,
+.tape-error {
+    margin: 0.5rem 0 0;
+    color: var(--danger);
+    font-size: 0.9rem;
+}
+
+.keypad {
+    margin-top: 0.9rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.keypad button {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.55rem;
+    font-size: 1rem;
+    font-weight: 600;
+    background: #fff;
+    cursor: pointer;
+}
+
+.keypad button:hover {
+    border-color: var(--accent);
+}
+
+.keypad .keypad-action {
+    color: var(--accent-strong);
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+    border: 0;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.primary-button {
+    margin-top: 0.9rem;
+    background: var(--accent);
+    color: #fff;
+}
+
+.secondary-button {
+    background: #fef3c7;
+    color: #78350f;
+}
+
+.danger-button {
+    background: #fee2e2;
+    color: #7f1d1d;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.danger-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.tape-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.tape-title {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.tape-list {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.65rem;
+}
+
+.tape-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 0.7rem;
+}
+
+.tape-expression {
+    margin: 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.tape-result {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.tape-empty,
+.tape-loading {
+    margin: 0.8rem 0 0;
+    color: var(--muted);
+}
+
+@media (min-width: 900px) {
+    #app {
+        padding-top: 2.25rem;
+    }
+
+    .calculator-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+    }
+}
