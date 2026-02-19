@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Closure;
+use NXP\MathExecutor;
+use Throwable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -25,10 +27,12 @@ class StoreCalculationRequest extends FormRequest
     /**
      * Define input constraints for already-evaluated calculator payloads.
      *
-     * Why: the frontend performs evaluation, and the API stores result history only.
+     * Why: the frontend performs evaluation, and the API verifies submitted accuracy before
+     * storing result history.
      * Examples:
      * - Accepted: `{ expression: "2 + 3", result: "5" }`
-     * - Rejected: `{ expression: "", result: "5" }`, `{ expression: "2+3", result: "NaN" }`
+     * - Rejected: `{ expression: "", result: "5" }`, `{ expression: "2+3", result: "NaN" }`,
+     *   `{ expression: "2+2", result: "5" }`
      *
      * @return array<string, list<mixed>>
      */
@@ -47,6 +51,34 @@ class StoreCalculationRequest extends FormRequest
                 function (string $attribute, mixed $value, Closure $fail): void {
                     if (! is_string($value) || ! is_numeric($value) || ! is_finite((float) $value)) {
                         $fail("The {$attribute} must be a finite number.");
+
+                        return;
+                    }
+
+                    $expression = $this->input('expression');
+                    if (! is_string($expression) || trim($expression) === '') {
+                        return;
+                    }
+
+                    try {
+                        $evaluated = (new MathExecutor())->execute($expression);
+                    } catch (Throwable) {
+                        $fail('The expression could not be evaluated for verification.');
+
+                        return;
+                    }
+
+                    if (! is_numeric($evaluated) || ! is_finite((float) $evaluated)) {
+                        $fail('The expression produced a non-finite result.');
+
+                        return;
+                    }
+
+                    $normalizedSubmitted = $this->normalizeNumericString((float) $value);
+                    $normalizedEvaluated = $this->normalizeNumericString((float) $evaluated);
+
+                    if ($normalizedSubmitted !== $normalizedEvaluated) {
+                        $fail('The result does not match the expression.');
                     }
                 },
             ],
@@ -82,5 +114,17 @@ class StoreCalculationRequest extends FormRequest
             'message' => 'The given data was invalid.',
             'errors' => $validator->errors(),
         ], 422));
+    }
+
+    private function normalizeNumericString(float $value): string
+    {
+        $value = abs($value) < 1e-12 ? 0.0 : $value;
+        $formatted = sprintf('%.12F', $value);
+
+        if (str_contains($formatted, '.')) {
+            $formatted = rtrim(rtrim($formatted, '0'), '.');
+        }
+
+        return $formatted === '' || $formatted === '-0' ? '0' : $formatted;
     }
 }

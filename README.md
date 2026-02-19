@@ -15,6 +15,7 @@ Vue-evaluated calculator with a Laravel storage API.
 - Supports arithmetic operators: `+`, `-`, `*`, `/`
 - Supports complex expressions, including nested parentheses, `sqrt(...)`, and exponent `^`
 - Evaluates expressions in the Vue app before persistence
+- Verifies on Laravel that submitted `result` matches submitted `expression`
 - Persists successful calculations to history
 - Session-scoped ticker tape history (isolated per browser session)
 - Delete individual history entries
@@ -99,6 +100,7 @@ Response:
 Stores one precomputed expression/result pair.
 
 The frontend is responsible for expression parsing/evaluation before calling this endpoint.
+Laravel re-evaluates the expression and rejects requests where `result` does not match.
 
 Request:
 
@@ -149,6 +151,19 @@ Example invalid numeric result response:
 }
 ```
 
+Example mismatched result response:
+
+```json
+{
+  "message": "The given data was invalid.",
+  "errors": {
+    "result": [
+      "The result does not match the expression."
+    ]
+  }
+}
+```
+
 ### `DELETE /api/calculations/{id}`
 Deletes one calculation for current session only.
 
@@ -161,7 +176,7 @@ Response: `204 No Content`
 
 ## Notes
 
-- Expressions are evaluated in Vue; the Laravel API is storage-only.
+- Expressions are evaluated in Vue and verified for accuracy in Laravel before storage.
 - History ordering is newest-first.
 - Cross-session deletion attempts resolve to `404 Not Found` to prevent data leakage.
 - Delete endpoints soft-delete calculations so historical records are retained in storage.

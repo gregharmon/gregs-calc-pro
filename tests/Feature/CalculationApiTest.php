@@ -95,6 +95,28 @@ class CalculationApiTest extends TestCase
             ->assertJsonValidationErrors(['result']);
     }
 
+    public function test_it_rejects_results_that_do_not_match_the_expression(): void
+    {
+        $response = $this->postJson('/api/calculations', [
+            'expression' => '2 + 2',
+            'result' => '5',
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['result']);
+    }
+
+    public function test_it_rejects_unverifiable_expressions(): void
+    {
+        $response = $this->postJson('/api/calculations', [
+            'expression' => 'foo(2)',
+            'result' => '2',
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['result']);
+    }
+
     public function test_it_deletes_a_calculation_for_the_current_session(): void
     {
         $sessionId = str_repeat('T', 40);
